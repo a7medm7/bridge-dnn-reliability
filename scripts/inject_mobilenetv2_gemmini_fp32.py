@@ -174,12 +174,11 @@ print(f"Golden output length: {len(golden_output)} chars")
 
 # Step 2: Build random fault list
 # Split 50% transient (BIT_FLIP) / 50% permanent (25% STUCK_AT_0 + 25% STUCK_AT_1)
-#FAULT_MODELS = ["BIT_FLIP", "BIT_FLIP", "STUCK_AT_0", "STUCK_AT_1"]
-FAULT_MODELS = ["BIT_FLIP"]
+FAULT_MODELS = ["BIT_FLIP", "BIT_FLIP", "STUCK_AT_0", "STUCK_AT_1"]
 
 
 print(f"\nGenerating {NUM_DATA_FAULTS} data path faults ({NUM_SP_FAULTS} SP + {NUM_ACC_FAULTS} ACC)...")
-print(f"  Split 100% transient (BIT_FLIP)")
+print(f"  Split 50% transient (BIT_FLIP) / 50% permanent (25% STUCK_AT_0 + 25% STUCK_AT_1)")
 faults = []
 
 # Random SP faults — target sign + exponent bits only
@@ -487,7 +486,7 @@ summary = f"""
 
 print(summary)
 
-summary_path = os.path.join(RESULT_DIR, "fi_summary_mobilenetv2_imagenet_gemmini_fp32_dataTransient_10k.txt")
+summary_path = os.path.join(RESULT_DIR, "fi_summary_mobilenetv2_imagenet_gemmini_fp32_dataAll_200k.txt")
 with open(summary_path, "w") as f:
     f.write(summary)
 

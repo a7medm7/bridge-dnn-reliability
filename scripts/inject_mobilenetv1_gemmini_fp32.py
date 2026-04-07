@@ -142,18 +142,19 @@ def get_triggers_for(keyword):
     else:
         return [k for k, v in ALL_TRIGGERS.items() if keyword in v]
 
-# Build pool of all possible (target, bit, trigger) combos for control path
-ctrl_pool = []
-for instr_type, target_bits in CTRL_FAULT_DEFS.items():
-    triggers = get_triggers_for(instr_type)
-    if not triggers:
-        continue
-    for target, bits in target_bits.items():
-        for bit in bits:
-            for trigger in triggers:
-                ctrl_pool.append((target, bit, trigger))
-
-print(f"Control path fault space: {len(ctrl_pool)} possible faults")
+# # Build pool of all possible (target, bit, trigger) combos for control path
+# ctrl_pool = []
+# for instr_type, target_bits in CTRL_FAULT_DEFS.items():
+#     triggers = get_triggers_for(instr_type)
+#     if not triggers:
+#         continue
+#     for target, bits in target_bits.items():
+#         for bit in bits:
+#             for trigger in triggers:
+#                 ctrl_pool.append((target, bit, trigger))
+#
+# print(f"Control path fault space: {len(ctrl_pool)} possible faults")
+ctrl_space = 0
 
 # Step 1: Golden run
 print("\nRunning golden (fault-free) execution...")
@@ -190,17 +191,17 @@ for _ in range(NUM_ACC_FAULTS):
     trigger = random.choice(trigger_list) if model == "BIT_FLIP" else -1
     faults.append(("ACC", model, row, col, bit, trigger))
 
-# Random control path faults
-print(f"Generating {NUM_CTRL_FAULTS} control path faults...")
-print(f"  Split 50% transient (BIT_FLIP) / 50% permanent (25% STUCK_AT_0 + 25% STUCK_AT_1)")
-if len(ctrl_pool) > 0:
-    ctrl_samples = random.choices(ctrl_pool, k=NUM_CTRL_FAULTS)
-    for target, bit, trigger in ctrl_samples:
-        model = random.choice(FAULT_MODELS)
-        trigger_val = trigger if model == "BIT_FLIP" else -1
-        faults.append((target, model, 0, 0, bit, trigger_val))
-else:
-    print("WARNING: No control path fault candidates found, skipping.")
+# # Random control path faults
+# print(f"Generating {NUM_CTRL_FAULTS} control path faults...")
+# print(f"  Split 50% transient (BIT_FLIP) / 50% permanent (25% STUCK_AT_0 + 25% STUCK_AT_1)")
+# if len(ctrl_pool) > 0:
+#     ctrl_samples = random.choices(ctrl_pool, k=NUM_CTRL_FAULTS)
+#     for target, bit, trigger in ctrl_samples:
+#         model = random.choice(FAULT_MODELS)
+#         trigger_val = trigger if model == "BIT_FLIP" else -1
+#         faults.append((target, model, 0, 0, bit, trigger_val))
+# else:
+#     print("WARNING: No control path fault candidates found, skipping.")
 
 # Shuffle all faults together
 random.shuffle(faults)
@@ -372,8 +373,7 @@ num_ctrl_triggers = len(ALL_TRIGGERS)
 data_space_full = num_data_triggers * (SP_ROWS + ACC_ROWS) * DIM * ELEM_BITS
 data_space_targeted = num_data_triggers * (SP_ROWS + ACC_ROWS) * DIM * len(TARGET_BITS)
 
-# Control path: sum of (triggers × bits) per instruction type
-ctrl_space = len(ctrl_pool)
+# ctrl_space already set to 0 above
 
 # Compute per-instruction control path breakdown
 ctrl_breakdown = {}
@@ -478,7 +478,7 @@ summary = f"""
 
 print(summary)
 
-summary_path = os.path.join(RESULT_DIR, "fi_summary_mobilenetv1_vww_gemmini_fp32.txt")
+summary_path = os.path.join(RESULT_DIR, "fi_summary_mobilenetv1_vww_gemmini_fp32_dataAll_200k.txt")
 with open(summary_path, "w") as f:
     f.write(summary)
 
