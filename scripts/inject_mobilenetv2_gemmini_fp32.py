@@ -38,8 +38,8 @@ ACC_BITS = 32   # float32 accumulator
 TARGET_BITS = list(range(23, 32))  # [23, 24, ..., 31]
 
 # Fault injection campaign config
-NUM_DATA_FAULTS = 10000    # data path faults (SP + ACC)
-NUM_CTRL_FAULTS = 100    # control path faults (GEM_RS1 + GEM_RS2)
+NUM_DATA_FAULTS = 5000    # data path faults (SP + ACC)
+NUM_CTRL_FAULTS = 5000    # control path faults (GEM_RS1 + GEM_RS2)
 SP_FRACTION = 0.5         # 50% SP, 50% ACC for data faults
 NUM_SP_FAULTS = int(NUM_DATA_FAULTS * SP_FRACTION)
 NUM_ACC_FAULTS = NUM_DATA_FAULTS - NUM_SP_FAULTS
@@ -142,26 +142,25 @@ def get_triggers_for(keyword):
     else:
         return [k for k, v in ALL_TRIGGERS.items() if keyword in v]
 
-# # Build lightweight control path fault index (no full cartesian product)
-# ctrl_instr_pool = []  # list of (instr_type, triggers, target, bits)
-# ctrl_space = 0
-# for instr_type, target_bits in CTRL_FAULT_DEFS.items():
-#     triggers = get_triggers_for(instr_type)
-#     if not triggers:
-#         continue
-#     for target, bits in target_bits.items():
-#         ctrl_instr_pool.append((triggers, target, bits))
-#         ctrl_space += len(triggers) * len(bits)
-#
-# print(f"Control path fault space: {ctrl_space} possible faults")
-#
-# def sample_ctrl_fault():
-#     """Sample one random control path fault without building full pool."""
-#     triggers, target, bits = random.choice(ctrl_instr_pool)
-#     bit = random.choice(bits)
-#     trigger = random.choice(triggers)
-#     return (target, bit, trigger)
+# Build lightweight control path fault index (no full cartesian product)
+ctrl_instr_pool = []  # list of (instr_type, triggers, target, bits)
 ctrl_space = 0
+for instr_type, target_bits in CTRL_FAULT_DEFS.items():
+    triggers = get_triggers_for(instr_type)
+    if not triggers:
+        continue
+    for target, bits in target_bits.items():
+        ctrl_instr_pool.append((triggers, target, bits))
+        ctrl_space += len(triggers) * len(bits)
+
+print(f"Control path fault space: {ctrl_space} possible faults")
+
+def sample_ctrl_fault():
+    """Sample one random control path fault without building full pool."""
+    triggers, target, bits = random.choice(ctrl_instr_pool)
+    bit = random.choice(bits)
+    trigger = random.choice(triggers)
+    return (target, bit, trigger)
 
 # Step 1: Golden run
 print("\nRunning golden (fault-free) execution...")
@@ -175,7 +174,6 @@ print(f"Golden output length: {len(golden_output)} chars")
 # Step 2: Build random fault list
 # Split 50% transient (BIT_FLIP) / 50% permanent (25% STUCK_AT_0 + 25% STUCK_AT_1)
 FAULT_MODELS = ["BIT_FLIP", "BIT_FLIP", "STUCK_AT_0", "STUCK_AT_1"]
-
 
 print(f"\nGenerating {NUM_DATA_FAULTS} data path faults ({NUM_SP_FAULTS} SP + {NUM_ACC_FAULTS} ACC)...")
 print(f"  Split 50% transient (BIT_FLIP) / 50% permanent (25% STUCK_AT_0 + 25% STUCK_AT_1)")
@@ -199,17 +197,17 @@ for _ in range(NUM_ACC_FAULTS):
     trigger = random.choice(trigger_list) if model == "BIT_FLIP" else -1
     faults.append(("ACC", model, row, col, bit, trigger))
 
-# # Random control path faults
-# print(f"Generating {NUM_CTRL_FAULTS} control path faults...")
-# print(f"  Split 100% transient (BIT_FLIP)")
-# if len(ctrl_instr_pool) > 0:
-#     for _ in range(NUM_CTRL_FAULTS):
-#         target, bit, trigger = sample_ctrl_fault()
-#         model = random.choice(FAULT_MODELS)
-#         trigger_val = trigger if model == "BIT_FLIP" else -1
-#         faults.append((target, model, 0, 0, bit, trigger_val))
-# else:
-#     print("WARNING: No control path fault candidates found, skipping.")
+# Random control path faults
+print(f"Generating {NUM_CTRL_FAULTS} control path faults...")
+print(f"  Split 50% transient (BIT_FLIP) / 50% permanent (25% STUCK_AT_0 + 25% STUCK_AT_1)")
+if len(ctrl_instr_pool) > 0:
+    for _ in range(NUM_CTRL_FAULTS):
+        target, bit, trigger = sample_ctrl_fault()
+        model = random.choice(FAULT_MODELS)
+        trigger_val = trigger if model == "BIT_FLIP" else -1
+        faults.append((target, model, 0, 0, bit, trigger_val))
+else:
+    print("WARNING: No control path fault candidates found, skipping.")
 
 # Shuffle all faults together
 random.shuffle(faults)
@@ -486,7 +484,7 @@ summary = f"""
 
 print(summary)
 
-summary_path = os.path.join(RESULT_DIR, "fi_summary_mobilenetv2_imagenet_gemmini_fp32_dataAll_200k.txt")
+summary_path = os.path.join(RESULT_DIR, "fi_summary_mobilenetv2_gemmini_fp32_datacontrol_10k.txt")
 with open(summary_path, "w") as f:
     f.write(summary)
 
