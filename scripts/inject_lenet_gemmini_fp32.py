@@ -43,7 +43,7 @@ NUM_CTRL_FAULTS = 0     # control path faults (GEM_RS1 + GEM_RS2)
 SP_FRACTION = 0.5         # 50% SP, 50% ACC for data faults
 NUM_SP_FAULTS = int(NUM_DATA_FAULTS * SP_FRACTION)
 NUM_ACC_FAULTS = NUM_DATA_FAULTS - NUM_SP_FAULTS
-TIMEOUT = 120             # longer timeout for LeNet inference
+TIMEOUT = 1200            # longer timeout for LeNet inference
 
 # Control path bit definitions per instruction type (IEEE 754 fp32 config)
 # Each entry: (target, bit_list) pairs per instruction keyword

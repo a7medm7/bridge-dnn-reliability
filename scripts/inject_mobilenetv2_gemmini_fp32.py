@@ -43,7 +43,7 @@ NUM_CTRL_FAULTS = 0    # control path faults (GEM_RS1 + GEM_RS2)
 SP_FRACTION = 0.5         # 50% SP, 50% ACC for data faults
 NUM_SP_FAULTS = int(NUM_DATA_FAULTS * SP_FRACTION)
 NUM_ACC_FAULTS = NUM_DATA_FAULTS - NUM_SP_FAULTS
-TIMEOUT = 600             # longer timeout for MobileNetV2 inference
+TIMEOUT = 6000            # longer timeout for MobileNetV2 inference
 
 # Control path bit definitions per instruction type (IEEE 754 fp32 config)
 # Each entry: (target, bit_list) pairs per instruction keyword
