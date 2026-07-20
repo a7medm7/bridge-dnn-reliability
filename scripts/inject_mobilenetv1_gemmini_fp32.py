@@ -38,7 +38,7 @@ ACC_BITS = 32   # float32 accumulator
 TARGET_BITS = list(range(0, 32))  # [0, 1, ..., 31]
 
 # Fault injection campaign config
-NUM_DATA_FAULTS = 20000    # data path faults (SP + ACC)
+NUM_DATA_FAULTS = 200000    # data path faults (SP + ACC)
 NUM_CTRL_FAULTS = 0    # control path faults (GEM_RS1 + GEM_RS2)
 SP_FRACTION = 0.5         # 50% SP, 50% ACC for data faults
 NUM_SP_FAULTS = int(NUM_DATA_FAULTS * SP_FRACTION)
@@ -478,7 +478,7 @@ summary = f"""
 
 print(summary)
 
-summary_path = os.path.join(RESULT_DIR, "fi_summary_mobilenetv1_gemmini_fp32_datapath_20k.txt")
+summary_path = os.path.join(RESULT_DIR, "fi_summary_mobilenetv1_gemmini_fp32_datapath_200k.txt")
 with open(summary_path, "w") as f:
     f.write(summary)
 
