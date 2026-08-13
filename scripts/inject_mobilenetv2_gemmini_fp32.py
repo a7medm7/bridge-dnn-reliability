@@ -38,12 +38,12 @@ ACC_BITS = 32   # float32 accumulator
 TARGET_BITS = list(range(0, 32))  # [0, 1, ..., 31]
 
 # Fault injection campaign config
-NUM_DATA_FAULTS = 200000    # data path faults (SP + ACC)
+NUM_DATA_FAULTS = 20000    # data path faults (SP + ACC)
 NUM_CTRL_FAULTS = 0    # control path faults (GEM_RS1 + GEM_RS2)
 SP_FRACTION = 0.5         # 50% SP, 50% ACC for data faults
 NUM_SP_FAULTS = int(NUM_DATA_FAULTS * SP_FRACTION)
 NUM_ACC_FAULTS = NUM_DATA_FAULTS - NUM_SP_FAULTS
-TIMEOUT = 6000            # longer timeout for MobileNetV2 inference
+TIMEOUT = 12000           # longer timeout for MobileNetV2 inference
 
 # Control path bit definitions per instruction type (IEEE 754 fp32 config)
 # Each entry: (target, bit_list) pairs per instruction keyword
@@ -484,7 +484,7 @@ summary = f"""
 
 print(summary)
 
-summary_path = os.path.join(RESULT_DIR, "fi_summary_mobilenetv2_gemmini_fp32_datapath_200k.txt")
+summary_path = os.path.join(RESULT_DIR, "fi_summary_mobilenetv2_gemmini_fp32_datapath_20k.txt")
 with open(summary_path, "w") as f:
     f.write(summary)
 
